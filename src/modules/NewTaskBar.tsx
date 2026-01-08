@@ -1,36 +1,39 @@
-import { useState } from "react";
-import { AddButton } from "src/components/AddButton";
-import { Input } from "src/components/Input";
-import { validateHeaderMax, validateHeaderMin } from "src/utils/helpers";
-import { useDispatch, useSelector } from "react-redux";
-import { addTask, uncompleteCount } from "src/store/taskSlice";
+import { useState } from 'react';
+import { AddButton } from 'src/components/AddButton';
+import { Input } from 'src/components/Input';
+import { validateHeaderMax, validateHeaderMin } from 'src/utils/helpers';
+import { useDispatch, useSelector } from 'react-redux';
+import { MAX_UNCOMPLETED_TASKS, addTask, uncompleteLimitReached } from 'src/store/taskSlice';
 
-import "./styles.css";
+import './styles.css';
 
 export const NewTaskBar = () => {
-  const [value, setValue] = useState("");
-  const dispatch = useDispatch();
-  const uncomplete = useSelector(uncompleteCount);
+	const [value, setValue] = useState('');
+	const dispatch = useDispatch();
+	const limitReached = useSelector(uncompleteLimitReached);
 
-  const handleAdd = () => {
-    if (validateHeaderMax(value)) {
-      dispatch(addTask(value));
-      setValue("");
-    }
-  };
+	const handleAdd = () => {
+		if (limitReached) {
+			return;
+		}
 
-  const disabled =
-    !validateHeaderMin(value) || !validateHeaderMax(value) || uncomplete >= 10;
+		if (validateHeaderMax(value)) {
+			dispatch(addTask(value));
+			setValue('');
+		}
+	};
 
-  return (
-    <div className="new-task-bar">
-      <Input
-        value={value}
-        onChange={(val) => setValue(val)}
-        disabled={uncomplete >= 10}
-        disabledMessage="Нельзя завести больше 10 невыполненных задач"
-      />
-      <AddButton onClick={handleAdd} disabled={disabled} />
-    </div>
-  );
+	const disabled = !validateHeaderMin(value) || !validateHeaderMax(value) || limitReached;
+
+	return (
+		<div className='new-task-bar'>
+			<Input
+				value={value}
+				onChange={(val) => setValue(val)}
+				disabled={limitReached}
+				disabledMessage={`Нельзя завести больше ${MAX_UNCOMPLETED_TASKS} невыполненных задач`}
+			/>
+			<AddButton onClick={handleAdd} disabled={disabled} />
+		</div>
+	);
 };
