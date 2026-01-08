@@ -20,6 +20,7 @@ export const taskListSlice = createSlice({
 	name: 'taskList',
 	initialState,
 	reducers: {
+		resetTasks: () => initialState,
 		addTask: (state, action: PayloadAction<Task['header']>) => {
 			if (getUncompletedCount(state.list) >= MAX_UNCOMPLETED_TASKS) {
 				return;
@@ -69,7 +70,7 @@ export const taskListSlice = createSlice({
 	},
 });
 
-export const { addTask, completeTask, deleteTask, toggleTask, clearNotification } = taskListSlice.actions;
+export const { addTask, completeTask, deleteTask, toggleTask, clearNotification, resetTasks } = taskListSlice.actions;
 
 export default taskListSlice.reducer;
 
